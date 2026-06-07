@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Novinky | View</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome pro ikony -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            500: '#16a34a',
+                            600: '#15803d',
+                        },
+                        surface: '#fcfcfc',
+                        border: '#e5e7eb'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f3f4f6; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+        
+        .card-minimal {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-minimal {
+            width: 100%;
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.875rem;
+            color: #111827;
+            transition: all 0.2s;
+        }
+        .input-minimal:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 1px #16a34a;
+        }
+        .label-minimal {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Timeline styling */
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e5e7eb;
+            z-index: 0;
+        }
+        
+        /* Kalendář grid styling */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 4px;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-900 h-screen flex overflow-hidden antialiased">
+
+    <!-- Mobilní overlay -->
+    <div id="mobile-overlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-30 hidden md:hidden transition-opacity opacity-0 duration-300"></div>
+
+    <!-- LEVÉ MENU -->
+    <aside id="sidebar" class="w-64 bg-surface border-r border-border flex flex-col flex-shrink-0 z-40 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300">
+        <!-- Logo -->
+        <div class="h-16 flex items-center justify-between px-6 border-b border-border shrink-0">
+            <img src="https://viewcz.com/images/svg/head-logo.svg" alt="View Logo" class="h-8 object-contain">
+            <button onclick="toggleMobileMenu()" class="md:hidden text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Navigace -->
+        <nav class="flex-1 overflow-y-auto py-6 px-4 flex flex-col gap-1 custom-scrollbar">
+            <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Menu</p>
+            
+            <a href="dashboard.html" class="flex items-center gap-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 px-3 py-2.5 rounded-lg font-medium transition">
+                <i class="fa-solid fa-layer-group w-5 text-center"></i> Přehled
+            </a>
+            
+            <!-- FIREMNÍ GOOGLE PROFIL (Aktivní sekce) -->
+            <div>
+                <button onclick="toggleMenu('gmb-submenu')" class="w-full flex items-center text-gray-600 hover:bg-gray-50 hover:text-gray-900 px-3 py-2.5 rounded-lg font-medium transition group">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-brands fa-google w-5 text-center text-brand-600"></i> <span class="font-bold text-gray-900">Firemní Google profil</span>
+                    </div>
+                </button>
+                <div id="gmb-submenu" class="flex flex-col gap-1 pl-11 pr-3 max-h-40 opacity-100 py-1 transition-all duration-300 overflow-hidden">
+                    <a href="seznam-profilu.html" class="block py-1.5 text-sm text-gray-500 hover:text-gray-900 transition font-medium">Seznam profilů</a>
+                    <a href="gmb-prispevky.html" class="block py-1.5 text-sm text-brand-600 font-bold transition">Google Novinky</a>
+                    <a href="gmb-statistiky.html" class="block py-1.5 text-sm text-gray-500 hover:text-gray-900 transition font-medium">Statistiky</a>
+                </div>
+            </div>
+
+            <div>
+                <button onclick="toggleMenu('sv-submenu')" class="w-full flex items-center text-gray-600 hover:bg-gray-50 hover:text-gray-900 px-3 py-2.5 rounded-lg font-medium transition group">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-street-view w-5 text-center"></i> Google Street View
+                    </div>
+                </button>
+                <div id="sv-submenu" class="flex flex-col gap-1 pl-11 pr-3 max-h-0 overflow-hidden opacity-0 transition-all duration-300">
+                    <a href="sv-prohlidka.html" class="block py-1.5 text-sm text-gray-500 hover:text-gray-900 transition font-medium">Moje virtuální prohlídka</a>
+                    <a href="sv-statistiky.html" class="block py-1.5 text-sm text-gray-500 hover:text-gray-900 transition font-medium">Statistika</a>
+                </div>
+            </div>
+            
+            <div>
+                <button onclick="toggleMenu('nfc-submenu')" class="w-full flex items-center text-gray-600 hover:bg-gray-50 hover:text-gray-900 px-3 py-2.5 rounded-lg font-medium transition group">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-wifi w-5 text-center"></i> NFC Produkty
+                    </div>
+                </button>
+                <div id="nfc-submenu" class="flex flex-col gap-1 pl-11 pr-3 max-h-0 overflow-hidden opacity-0 transition-all duration-300">
+                    <a href="nfc-seznam.html" class="block py-1.5 text-sm text-gray-500 hover:text-gray-900 transition font-medium">Seznam produktů</a>
+                    <a href="nfc-statistiky.html" class="block py-1.5 text-sm text-gray-500 hover:text-gray-900 transition font-medium">Statistika</a>
+                </div>
+            </div>
+
+            <div>
+                <button onclick="toggleMenu('ads-submenu')" class="w-full flex items-center text-gray-600 hover:bg-gray-50 hover:text-gray-900 px-3 py-2.5 rounded-lg font-medium transition group">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-bullhorn w-5 text-center"></i> Google Ads
+                    </div>
+                </button>
+                <div id="ads-submenu" class="flex flex-col gap-1 pl-11 pr-3 max-h-0 overflow-hidden opacity-0 transition-all duration-300">
+                    <a href="ads-kampane.html" class="block py-1.5 text-sm text-gray-500 hover:text-gray-900 transition font-medium">Moje kampaně</a>
+                    <a href="ads-statistiky.html" class="block py-1.5 text-sm text-gray-500 hover:text-gray-900 transition font-medium">Statistika</a>
+                </div>
+            </div>
+
+            <div class="h-px bg-border my-4 mx-3"></div>
+            
+            <a href="nastaveni.html" class="flex items-center gap-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 px-3 py-2.5 rounded-lg font-medium transition">
+                <i class="fa-solid fa-gear w-5 text-center"></i> Nastavení
+            </a>
+        </nav>
+
+        <!-- Kontakt na obchodníka -->
+        <div class="p-4 border-t border-border bg-gray-50">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-3">Váš obchodník</p>
+            <div class="flex items-center gap-3 mb-3">
+                <img src="https://iili.io/2iP8d1p.png" alt="Tomáš Gerber" class="w-10 h-10 rounded-full object-cover border border-gray-300 shrink-0">
+                <div class="overflow-hidden">
+                    <p class="font-medium text-sm text-gray-900 truncate">Tomáš Gerber</p>
+                    <p class="text-xs text-gray-500 mt-0.5">+420 728 414 452</p>
+                    <p class="text-xs text-gray-500 truncate hover:text-brand-600 transition">gerber@viewcz.com</p>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="w-full bg-white border border-gray-300 text-gray-700 py-1.5 rounded text-xs font-semibold hover:bg-gray-50 transition shadow-sm mt-1">
+                Napsat zprávu
+            </button>
+        </div>
+    </aside>
+
+    <!-- HLAVNÍ OBSAH -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
+        
+        <!-- HORNÍ LIŠTA -->
+        <header class="h-16 bg-surface border-b border-border flex items-center justify-between px-4 sm:px-8 z-20 shrink-0">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileMenu()" class="md:hidden text-gray-500 hover:text-gray-700 transition">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <h1 class="text-lg sm:text-xl font-semibold text-gray-900 tracking-tight truncate">Google Novinky</h1>
+            </div>
+            
+            <div class="flex items-center gap-4 sm:gap-6">
+                <button onclick="showToast('Zatím nemáte žádné nové notifikace')" class="relative text-gray-400 hover:text-gray-600 transition">
+                    <i class="fa-regular fa-bell text-xl"></i>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-surface"></span>
+                </button>
+                
+                <a href="nastaveni.html" class="flex items-center gap-3 hover:opacity-80 transition group cursor-pointer">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-semibold text-gray-900 leading-none">Business Power s.r.o.</p>
+                        <p class="text-[11px] text-gray-500 mt-1">IČO: 27177572</p>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-gray-900 text-white flex items-center justify-center text-sm font-bold shadow-sm">
+                        BP
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <!-- HLAVNÍ PLOCHA DASHBOARDU -->
+        <main class="flex-1 overflow-y-auto p-4 sm:p-8 relative bg-gray-100 custom-scrollbar">
+            <div class="max-w-6xl mx-auto space-y-6">
+                
+                <!-- TOP HEADER & AKCE -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Správa novinek</h2>
+                        <p class="text-sm text-gray-500 mt-1">Plánujte a publikujte aktuality na svých Google profilech napříč pobočkami.</p>
+                    </div>
+                    <button onclick="openPostModal()" class="bg-brand-500 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-brand-600 transition shadow-sm flex items-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-plus"></i> Vytvořit novinku
+                    </button>
+                </div>
+
+                <!-- RYCHLÉ STATISTIKY -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Naplánováno</p>
+                        <div class="flex items-end justify-between">
+                            <p class="text-3xl font-bold text-gray-900">5</p>
+                            <i class="fa-regular fa-calendar-check text-2xl text-blue-500 opacity-20"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Publikováno za 30 dní</p>
+                        <div class="flex items-end justify-between">
+                            <p class="text-3xl font-bold text-gray-900">12</p>
+                            <i class="fa-solid fa-check-double text-2xl text-green-500 opacity-20"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Zobrazení novinek</p>
+                        <div class="flex items-end justify-between">
+                            <div class="flex items-center gap-2">
+                                <p class="text-3xl font-bold text-gray-900">3.2k</p>
+                                <span class="text-xs font-bold text-brand-500 bg-green-50 px-1.5 py-0.5 rounded"><i class="fa-solid fa-arrow-trend-up"></i> 14%</span>
+                            </div>
+                            <i class="fa-regular fa-eye text-2xl text-purple-500 opacity-20"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FILTR POBOČEK S NAŠEPTÁVAČEM -->
+                <div class="flex items-center justify-between bg-white border border-gray-200 rounded-xl p-4 shadow-sm mb-4">
+                    <div class="flex items-center gap-4 w-full md:w-auto">
+                        <div class="hidden sm:flex w-10 h-10 rounded-full bg-blue-50 text-blue-600 items-center justify-center shrink-0">
+                            <i class="fa-solid fa-filter"></i>
+                        </div>
+                        <div class="w-full md:w-[350px] relative" id="branch-search-wrapper">
+                            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5 block">Vyhledat a zobrazit data pro</label>
+                            
+                            <!-- Design vyhledávacího pole -->
+                            <div class="relative flex items-center bg-gray-50 border border-gray-300 rounded-lg px-3 py-2.5 focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 transition-all shadow-inner">
+                                <i class="fa-solid fa-magnifying-glass text-gray-400 mr-2.5"></i>
+                                <input type="text" id="dashboard-branch-search" onfocus="showFilterDropdown()" onkeyup="filterDropdownList()" onclick="this.select()" class="text-sm font-medium text-gray-900 bg-transparent border-none focus:outline-none w-full placeholder-gray-500" placeholder="Zadejte název pobočky..." autocomplete="off" value="Všechny profily (10)">
+                                <i class="fa-solid fa-chevron-down text-gray-400 ml-2 text-xs pointer-events-none"></i>
+                            </div>
+
+                            <!-- Našeptávač Dropdown -->
+                            <div id="filter-dropdown-list" class="absolute left-0 top-full mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-xl z-50 hidden max-h-60 overflow-y-auto custom-scrollbar">
+                                <div class="p-1">
+                                    <button onclick="selectFilterBranch('all', 'Všechny profily (10)')" class="w-full text-left px-3 py-2.5 text-sm font-bold text-gray-900 hover:bg-brand-50 hover:text-brand-700 rounded-md transition filter-option border-b border-gray-50">Všechny profily (10)</button>
+                                    <button onclick="selectFilterBranch('b1', 'Business Power s.r.o. - Praha 13')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - Praha 13</button>
+                                    <button onclick="selectFilterBranch('b2', 'Business Power s.r.o. - Liberec')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - Liberec</button>
+                                    <button onclick="selectFilterBranch('b3', 'Business Power s.r.o. - Brno')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - Brno</button>
+                                    <button onclick="selectFilterBranch('b4', 'Business Power s.r.o. - Ostrava')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - Ostrava</button>
+                                    <button onclick="selectFilterBranch('b5', 'Business Power s.r.o. - Plzeň')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - Plzeň</button>
+                                    <button onclick="selectFilterBranch('b6', 'Business Power s.r.o. - Olomouc')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - Olomouc</button>
+                                    <button onclick="selectFilterBranch('b7', 'Business Power s.r.o. - České Budějovice')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - České Budějovice</button>
+                                    <button onclick="selectFilterBranch('b8', 'Business Power s.r.o. - Hradec Králové')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - Hradec Králové</button>
+                                    <button onclick="selectFilterBranch('b9', 'Business Power s.r.o. - Pardubice')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - Pardubice</button>
+                                    <button onclick="selectFilterBranch('b10', 'Business Power s.r.o. - Zlín')" class="w-full text-left px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition filter-option">Business Power s.r.o. - Zlín</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hidden md:block text-right">
+                        <span class="text-xs font-medium text-gray-500 bg-gray-50 px-3 py-2 rounded-lg border border-gray-200 shadow-sm"><i class="fa-solid fa-circle-info text-blue-500 mr-1.5"></i> Našeptávač filtruje plány, kalendář i historii</span>
+                    </div>
+                </div>
+
+                <!-- TABS PRO PŘEHLED -->
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col min-h-[600px]">
+                    <div class="border-b border-gray-200 flex overflow-x-auto hide-scrollbar shrink-0 bg-gray-50/50">
+                        <button onclick="switchTab('tab-plan')" id="btn-tab-plan" class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors border-brand-500 text-brand-600 bg-white">
+                            <i class="fa-solid fa-list-ul mr-2"></i> Plán a koncepty <span class="ml-1 px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-[10px] font-bold">5</span>
+                        </button>
+                        <button onclick="switchTab('tab-kalendar')" id="btn-tab-kalendar" class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            <i class="fa-regular fa-calendar-days mr-2"></i> Kalendář
+                        </button>
+                        <button onclick="switchTab('tab-historie')" id="btn-tab-historie" class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            <i class="fa-solid fa-clock-rotate-left mr-2"></i> Publikované (Historie)
+                        </button>
+                    </div>
+
+                    <!-- TAB: PLÁN A KONCEPTY (TIMELINE) -->
+                    <div id="tab-plan" class="flex-1 overflow-y-auto p-6 custom-scrollbar block">
+                        <div class="max-w-3xl">
+                            
+                            <!-- Měsíc divider -->
+                            <div class="flex items-center gap-4 mb-6">
+                                <span class="px-3 py-1 bg-gray-900 text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-sm">Červen 2026</span>
+                                <div class="h-px bg-gray-200 flex-1"></div>
+                            </div>
+
+                            <!-- Timeline obsah -->
+                            <div class="relative timeline-line ml-[9px] pl-10 space-y-8 pb-8">
+                                
+                                <!-- Položka 1 (Naplánováno ALL) -->
+                                <div class="relative group timeline-item" data-branch="all">
+                                    <div class="absolute -left-[45px] w-6 h-6 rounded-full bg-white border-2 border-blue-500 flex items-center justify-center z-10 shadow-sm group-hover:scale-110 transition-transform">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                    </div>
+                                    <div class="mb-2 flex items-center gap-3">
+                                        <h4 class="font-bold text-sm text-gray-900">Zítra (8. června), 14:00</h4>
+                                        <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-bold uppercase tracking-wider border border-blue-100">Naplánováno</span>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                                        <div class="flex flex-col sm:flex-row gap-4">
+                                            <div class="w-full sm:w-32 h-24 bg-gray-100 rounded-lg shrink-0 overflow-hidden relative">
+                                                <img src="https://placehold.co/400x300/e2e8f0/9ca3af?text=Sleva+20%25" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="flex-1 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="flex items-center gap-2 mb-1">
+                                                        <i class="fa-solid fa-users text-gray-400 text-xs"></i>
+                                                        <p class="text-xs font-semibold text-gray-600">Hromadná novinka (Všechny pobočky)</p>
+                                                    </div>
+                                                    <p class="text-sm text-gray-800 line-clamp-2">Připravili jsme pro vás letní novinky! Navštivte naše pobočky a získejte slevu 20% na všechny marketingové konzultace...</p>
+                                                </div>
+                                                <div class="flex items-center justify-between mt-3">
+                                                    <span class="text-xs font-bold text-brand-600 bg-green-50 px-2 py-1 rounded">Zjistit více</span>
+                                                    <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <button class="text-gray-400 hover:text-brand-600 transition p-1"><i class="fa-solid fa-pen"></i></button>
+                                                        <button class="text-gray-400 hover:text-red-500 transition p-1"><i class="fa-solid fa-trash"></i></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Položka 2 (Naplánováno Praha) -->
+                                <div class="relative group timeline-item" data-branch="b1">
+                                    <div class="absolute -left-[45px] w-6 h-6 rounded-full bg-white border-2 border-blue-500 flex items-center justify-center z-10 shadow-sm group-hover:scale-110 transition-transform">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                    </div>
+                                    <div class="mb-2 flex items-center gap-3">
+                                        <h4 class="font-bold text-sm text-gray-900">Pátek, 12. června v 09:00</h4>
+                                        <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-bold uppercase tracking-wider border border-blue-100">Naplánováno</span>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                                        <div class="flex flex-col sm:flex-row gap-4">
+                                            <div class="flex-1 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="flex items-center gap-2 mb-1">
+                                                        <i class="fa-solid fa-location-dot text-gray-400 text-xs"></i>
+                                                        <p class="text-xs font-semibold text-gray-600">Business Power s.r.o. - Praha 13</p>
+                                                    </div>
+                                                    <p class="text-sm text-gray-800 line-clamp-2">Nová otevírací doba v Praze! Tento pátek máme otevřeno výjimečně až do 19:00. Zastavte se za námi vyřešit vaši kampaň.</p>
+                                                </div>
+                                                <div class="flex items-center justify-between mt-3">
+                                                    <span class="text-xs font-medium text-gray-500 italic">Bez tlačítka</span>
+                                                    <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <button class="text-gray-400 hover:text-brand-600 transition p-1"><i class="fa-solid fa-pen"></i></button>
+                                                        <button class="text-gray-400 hover:text-red-500 transition p-1"><i class="fa-solid fa-trash"></i></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Položka 3 (Naplánováno Liberec) -->
+                                <div class="relative group timeline-item" data-branch="b2">
+                                    <div class="absolute -left-[45px] w-6 h-6 rounded-full bg-white border-2 border-blue-500 flex items-center justify-center z-10 shadow-sm group-hover:scale-110 transition-transform">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                    </div>
+                                    <div class="mb-2 flex items-center gap-3">
+                                        <h4 class="font-bold text-sm text-gray-900">Sobota, 13. června v 10:00</h4>
+                                        <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-bold uppercase tracking-wider border border-blue-100">Naplánováno</span>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                                        <div class="flex flex-col sm:flex-row gap-4">
+                                            <div class="w-full sm:w-32 h-24 bg-gray-100 rounded-lg shrink-0 overflow-hidden relative">
+                                                <img src="https://placehold.co/400x300/e2e8f0/9ca3af?text=NFC+Vizitka" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="flex-1 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="flex items-center gap-2 mb-1">
+                                                        <i class="fa-solid fa-location-dot text-gray-400 text-xs"></i>
+                                                        <p class="text-xs font-semibold text-gray-600">Business Power s.r.o. - Liberec</p>
+                                                    </div>
+                                                    <p class="text-sm text-gray-800 line-clamp-2">Víkendová akce naší pobočky! Přijďte se podívat na prezentaci nových NFC technologií a chytrých vizitek.</p>
+                                                </div>
+                                                <div class="flex items-center justify-between mt-3">
+                                                    <span class="text-xs font-bold text-brand-600 bg-green-50 px-2 py-1 rounded">Koupit</span>
+                                                    <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <button class="text-gray-400 hover:text-brand-600 transition p-1"><i class="fa-solid fa-pen"></i></button>
+                                                        <button class="text-gray-400 hover:text-red-500 transition p-1"><i class="fa-solid fa-trash"></i></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Položka 4 (Naplánováno Brno) -->
+                                <div class="relative group timeline-item" data-branch="b3">
+                                    <div class="absolute -left-[45px] w-6 h-6 rounded-full bg-white border-2 border-blue-500 flex items-center justify-center z-10 shadow-sm group-hover:scale-110 transition-transform">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                    </div>
+                                    <div class="mb-2 flex items-center gap-3">
+                                        <h4 class="font-bold text-sm text-gray-900">Pondělí, 15. června v 13:30</h4>
+                                        <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-bold uppercase tracking-wider border border-blue-100">Naplánováno</span>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                                        <div class="flex flex-col sm:flex-row gap-4">
+                                            <div class="w-full sm:w-32 h-24 bg-gray-100 rounded-lg shrink-0 overflow-hidden relative">
+                                                <img src="https://placehold.co/400x300/e2e8f0/9ca3af?text=Grand+Opening" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="flex-1 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="flex items-center gap-2 mb-1">
+                                                        <i class="fa-solid fa-location-dot text-gray-400 text-xs"></i>
+                                                        <p class="text-xs font-semibold text-gray-600">Business Power s.r.o. - Brno</p>
+                                                    </div>
+                                                    <p class="text-sm text-gray-800 line-clamp-2">Slavnostní otevření nové brněnské pobočky. Stavte se u nás na kávu a zákusek zdarma!</p>
+                                                </div>
+                                                <div class="flex items-center justify-between mt-3">
+                                                    <span class="text-xs font-bold text-brand-600 bg-green-50 px-2 py-1 rounded">Rezervovat</span>
+                                                    <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <button class="text-gray-400 hover:text-brand-600 transition p-1"><i class="fa-solid fa-pen"></i></button>
+                                                        <button class="text-gray-400 hover:text-red-500 transition p-1"><i class="fa-solid fa-trash"></i></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Položka 5 (Naplánováno Ostrava) -->
+                                <div class="relative group timeline-item" data-branch="b4">
+                                    <div class="absolute -left-[45px] w-6 h-6 rounded-full bg-white border-2 border-blue-500 flex items-center justify-center z-10 shadow-sm group-hover:scale-110 transition-transform">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                    </div>
+                                    <div class="mb-2 flex items-center gap-3">
+                                        <h4 class="font-bold text-sm text-gray-900">Čtvrtek, 18. června v 08:00</h4>
+                                        <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-bold uppercase tracking-wider border border-blue-100">Naplánováno</span>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition">
+                                        <div class="flex flex-col sm:flex-row gap-4">
+                                            <div class="flex-1 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="flex items-center gap-2 mb-1">
+                                                        <i class="fa-solid fa-location-dot text-gray-400 text-xs"></i>
+                                                        <p class="text-xs font-semibold text-gray-600">Business Power s.r.o. - Ostrava</p>
+                                                    </div>
+                                                    <p class="text-sm text-gray-800 line-clamp-2">Ranní káva s marketingem. Pořádáme rychlé ranní školení digitálního marketingu přímo u nás od 8 do 10 hodin.</p>
+                                                </div>
+                                                <div class="flex items-center justify-between mt-3">
+                                                    <span class="text-xs font-medium text-gray-500 italic">Bez tlačítka</span>
+                                                    <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <button class="text-gray-400 hover:text-brand-600 transition p-1"><i class="fa-solid fa-pen"></i></button>
+                                                        <button class="text-gray-400 hover:text-red-500 transition p-1"><i class="fa-solid fa-trash"></i></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Měsíc divider -->
+                            <div class="flex items-center gap-4 mb-6">
+                                <span class="px-3 py-1 bg-white border border-gray-200 text-gray-600 text-xs font-bold uppercase tracking-wider rounded-full shadow-sm">Červenec 2026</span>
+                                <div class="h-px bg-gray-200 flex-1"></div>
+                            </div>
+
+                            <div class="relative timeline-line ml-[9px] pl-10 space-y-8">
+                                <!-- Položka 6 (Koncept) -->
+                                <div class="relative group timeline-item" data-branch="all">
+                                    <div class="absolute -left-[45px] w-6 h-6 rounded-full bg-white border-2 border-gray-300 flex items-center justify-center z-10 shadow-sm group-hover:scale-110 transition-transform"></div>
+                                    <div class="mb-2 flex items-center gap-3">
+                                        <h4 class="font-bold text-sm text-gray-500 italic">Bez data</h4>
+                                        <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] font-bold uppercase tracking-wider border border-gray-200">Koncept</span>
+                                    </div>
+                                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 border-dashed">
+                                        <div class="flex flex-col sm:flex-row gap-4 opacity-70">
+                                            <div class="flex-1 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="flex items-center gap-2 mb-1">
+                                                        <i class="fa-solid fa-users text-gray-400 text-xs"></i>
+                                                        <p class="text-xs font-semibold text-gray-600">Hromadná novinka</p>
+                                                    </div>
+                                                    <p class="text-sm text-gray-800 line-clamp-2">Výprodej skladových zásob... (Text ke schválení)</p>
+                                                </div>
+                                                <div class="flex items-center justify-end mt-3">
+                                                    <button class="text-brand-600 hover:underline text-xs font-bold transition">Pokračovat v úpravách</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                    <!-- TAB: KALENDÁŘ -->
+                    <div id="tab-kalendar" class="hidden flex-1 overflow-y-auto p-6 custom-scrollbar">
+                        <div class="flex flex-col lg:flex-row gap-6 h-full">
+                            <!-- Samotný kalendář (Levá strana) -->
+                            <div class="flex-1 bg-white border border-gray-200 rounded-xl shadow-sm p-5 h-max">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h3 class="font-bold text-gray-900 text-lg">Červen 2026</h3>
+                                    <div class="flex gap-2">
+                                        <button class="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-500 transition"><i class="fa-solid fa-chevron-left"></i></button>
+                                        <button class="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-500 transition"><i class="fa-solid fa-chevron-right"></i></button>
+                                    </div>
+                                </div>
+                                
+                                <div class="calendar-grid mb-2">
+                                    <div class="text-[10px] font-bold text-gray-400 uppercase text-center pb-2">Po</div>
+                                    <div class="text-[10px] font-bold text-gray-400 uppercase text-center pb-2">Út</div>
+                                    <div class="text-[10px] font-bold text-gray-400 uppercase text-center pb-2">St</div>
+                                    <div class="text-[10px] font-bold text-gray-400 uppercase text-center pb-2">Čt</div>
+                                    <div class="text-[10px] font-bold text-gray-400 uppercase text-center pb-2">Pá</div>
+                                    <div class="text-[10px] font-bold text-gray-400 uppercase text-center pb-2">So</div>
+                                    <div class="text-[10px] font-bold text-gray-400 uppercase text-center pb-2">Ne</div>
+                                </div>
+                                
+                                <div class="calendar-grid" id="calendar-days">
+                                    <!-- Vygenerováno pomocí JS dole -->
+                                </div>
+                            </div>
+                            
+                            <!-- Detail vybraného dne (Pravá strana) -->
+                            <div class="w-full lg:w-96 bg-gray-50 border border-gray-200 rounded-xl p-5 flex flex-col h-[500px]" id="calendar-detail-panel">
+                                <h4 class="font-bold text-gray-900 mb-4 border-b border-gray-200 pb-2">Vyberte den</h4>
+                                <div class="flex-1 flex flex-col items-center justify-center text-center opacity-70">
+                                    <i class="fa-regular fa-hand-pointer text-3xl text-gray-400 mb-3"></i>
+                                    <p class="text-sm text-gray-500">Kliknutím na den v kalendáři zobrazíte naplánované nebo publikované novinky.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: HISTORIE (PUBLIKOVANÉ) -->
+                    <div id="tab-historie" class="hidden flex-1 overflow-y-auto p-6 custom-scrollbar">
+                        
+                        <!-- Vyhledávání v historii -->
+                        <div class="mb-6 max-w-sm">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" class="w-full bg-white border border-gray-300 rounded-lg px-4 py-2 pl-11 text-sm text-gray-900 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition shadow-sm" placeholder="Hledat v publikovaných...">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Publikováno Karta 1 -->
+                            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-gray-300 transition history-item" data-branch="all">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Před 2 dny</span>
+                                    </div>
+                                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] font-bold border border-gray-200"><i class="fa-solid fa-users mr-1"></i> Všechny profily</span>
+                                </div>
+                                <div class="flex gap-4 mb-4">
+                                    <div class="w-20 h-20 bg-gray-100 rounded shrink-0 overflow-hidden">
+                                        <img src="https://placehold.co/200x200/e2e8f0/9ca3af?text=Tým" class="w-full h-full object-cover">
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-800 line-clamp-3">Náš tým se rozrůstá! Hledáme nové posily do marketingového oddělení. Pokud máš zkušenosti s PPC a hledáš novou výzvu, ozvi se nám.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                                    <div class="flex gap-4">
+                                        <div class="text-xs text-gray-500 flex items-center gap-1.5" title="Počet zobrazení na Google"><i class="fa-regular fa-eye"></i> 1 245</div>
+                                        <div class="text-xs text-gray-500 flex items-center gap-1.5" title="Kliknutí na tlačítko"><i class="fa-solid fa-arrow-pointer"></i> 42</div>
+                                    </div>
+                                    <button class="text-brand-600 text-xs font-bold hover:underline">Zobrazit detail</button>
+                                </div>
+                            </div>
+
+                            <!-- Publikováno Karta 2 -->
+                            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-gray-300 transition history-item" data-branch="b2">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">15. května 2026</span>
+                                    </div>
+                                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] font-bold border border-gray-200"><i class="fa-solid fa-location-dot mr-1"></i> Liberec</span>
+                                </div>
+                                <div class="flex gap-4 mb-4">
+                                    <div>
+                                        <p class="text-sm text-gray-800 line-clamp-3">Dnes máme v liberecké pobočce zavřeno z důvodu školení týmu. Budeme se na vás těšit opět zítra v běžné otevírací době!</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                                    <div class="flex gap-4">
+                                        <div class="text-xs text-gray-500 flex items-center gap-1.5" title="Počet zobrazení na Google"><i class="fa-regular fa-eye"></i> 856</div>
+                                        <div class="text-xs text-gray-500 flex items-center gap-1.5" title="Kliknutí na tlačítko"><i class="fa-solid fa-arrow-pointer"></i> 0</div>
+                                    </div>
+                                    <button class="text-brand-600 text-xs font-bold hover:underline">Zobrazit detail</button>
+                                </div>
+                            </div>
+
+                            <!-- Publikováno Karta 3 -->
+                            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-gray-300 transition history-item" data-branch="b5">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">10. května 2026</span>
+                                    </div>
+                                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] font-bold border border-gray-200"><i class="fa-solid fa-location-dot mr-1"></i> Plzeň</span>
+                                </div>
+                                <div class="flex gap-4 mb-4">
+                                    <div class="w-20 h-20 bg-gray-100 rounded shrink-0 overflow-hidden">
+                                        <img src="https://placehold.co/200x200/e2e8f0/9ca3af?text=Kampaň" class="w-full h-full object-cover">
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-800 line-clamp-3">Úspěšně jsme dokončili kampaň pro dalšího lokálního klienta. Zastavte se na plzeňské pobočce pro konzultaci i vy!</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                                    <div class="flex gap-4">
+                                        <div class="text-xs text-gray-500 flex items-center gap-1.5" title="Počet zobrazení na Google"><i class="fa-regular fa-eye"></i> 3 102</div>
+                                        <div class="text-xs text-gray-500 flex items-center gap-1.5" title="Kliknutí na tlačítko"><i class="fa-solid fa-arrow-pointer"></i> 118</div>
+                                    </div>
+                                    <button class="text-brand-600 text-xs font-bold hover:underline">Zobrazit detail</button>
+                                </div>
+                            </div>
+
+                            <!-- Publikováno Karta 4 -->
+                            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-gray-300 transition history-item" data-branch="b10">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">20. dubna 2026</span>
+                                    </div>
+                                    <span class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] font-bold border border-gray-200"><i class="fa-solid fa-location-dot mr-1"></i> Zlín</span>
+                                </div>
+                                <div class="flex gap-4 mb-4">
+                                    <div>
+                                        <p class="text-sm text-gray-800 line-clamp-3">Máme nový ceník konzultací. Nyní nabízíme první úvodní schůzku zcela zdarma! Neváhejte si termín rezervovat online.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                                    <div class="flex gap-4">
+                                        <div class="text-xs text-gray-500 flex items-center gap-1.5" title="Počet zobrazení na Google"><i class="fa-regular fa-eye"></i> 1 450</div>
+                                        <div class="text-xs text-gray-500 flex items-center gap-1.5" title="Kliknutí na tlačítko"><i class="fa-solid fa-arrow-pointer"></i> 55</div>
+                                    </div>
+                                    <button class="text-brand-600 text-xs font-bold hover:underline">Zobrazit detail</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODÁLNÍ OKNO PRO VYTVOŘENÍ NOVINKY -->
+    <div id="post-modal" class="fixed inset-0 bg-gray-900/60 z-[60] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 px-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl transform scale-95 transition-transform duration-300 overflow-hidden flex flex-col h-[90vh] md:h-[80vh]">
+            
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 shrink-0">
+                <h3 class="text-lg font-bold text-gray-900">Vytvořit Google Novinku</h3>
+                <button onclick="closePostModal()" class="text-gray-400 hover:text-gray-600 transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-col md:flex-row flex-1 overflow-hidden">
+                
+                <!-- LEVÁ STRANA: EDITOR OBSAHU -->
+                <div class="flex-1 p-6 md:p-8 overflow-y-auto border-b md:border-b-0 md:border-r border-gray-200 custom-scrollbar space-y-6">
+                    <h4 class="font-bold text-gray-900 text-sm border-b border-gray-100 pb-2">Obsah novinky</h4>
+                    
+                    <div>
+                        <label class="label-minimal">Fotografie nebo video</label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-gray-500 hover:bg-gray-50 transition cursor-pointer">
+                            <i class="fa-solid fa-camera text-3xl mb-3 text-brand-500 opacity-80"></i>
+                            <span class="text-sm font-bold text-gray-700">Nahrát z počítače</span>
+                            <span class="text-xs text-gray-400 mt-1">Nebo přetáhněte soubor sem</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-end mb-1">
+                            <label class="label-minimal" style="margin-bottom: 0;">Text novinky</label>
+                            <span class="text-[10px] text-gray-400">0 / 1500 znaků</span>
+                        </div>
+                        <textarea class="input-minimal" rows="5" placeholder="Podělte se se zákazníky o to, co je u vás nového..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="label-minimal">Tlačítko akce (volitelné)</label>
+                            <select class="input-minimal" onchange="document.getElementById('post-link-wrap').style.display = this.value === 'none' ? 'none' : 'block'">
+                                <option value="none">Žádné tlačítko</option>
+                                <option value="book">Rezervovat</option>
+                                <option value="order">Objednat online</option>
+                                <option value="buy">Koupit</option>
+                                <option value="learn_more" selected>Zjistit více</option>
+                                <option value="sign_up">Zaregistrovat se</option>
+                                <option value="call">Zavolat</option>
+                            </select>
+                        </div>
+                        <div id="post-link-wrap">
+                            <label class="label-minimal">Odkaz pro tlačítko</label>
+                            <input type="url" class="input-minimal" placeholder="https://...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRAVÁ STRANA: CÍLENÍ A PLÁNOVÁNÍ -->
+                <div class="w-full md:w-80 lg:w-96 bg-gray-50 overflow-y-auto custom-scrollbar p-6 md:p-8 flex flex-col">
+                    
+                    <!-- Kde publikovat -->
+                    <h4 class="font-bold text-gray-900 text-sm border-b border-gray-200 pb-2 mb-4">Kde publikovat?</h4>
+                    <div class="mb-6" id="post-branch-wrapper">
+                        
+                        <!-- Design vyhledávacího pole a dropdownu -->
+                        <div class="flex items-center bg-white border border-gray-300 rounded-lg px-3 py-2.5 focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 transition-all shadow-sm cursor-text" onclick="showPostBranchDropdown()">
+                            <i class="fa-solid fa-store text-brand-500 mr-2.5"></i>
+                            <input type="text" id="post-branch-search" onkeyup="filterPostBranches()" onclick="event.stopPropagation(); showPostBranchDropdown();" class="text-sm font-medium text-gray-900 bg-transparent border-none focus:outline-none w-full placeholder-gray-500" placeholder="Hledat profil..." autocomplete="off">
+                            <div class="flex items-center gap-2 ml-2 shrink-0">
+                                <span id="selected-branches-count" class="bg-brand-100 text-brand-700 py-0.5 px-2 rounded-full text-xs font-bold whitespace-nowrap">10 vybráno</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Rozbalovací seznam poboček -->
+                        <div id="post-branch-dropdown" class="hidden mt-2 w-full bg-white border border-gray-200 rounded-lg shadow-sm flex flex-col transition-all duration-200">
+                            <div class="p-3 border-b border-gray-100 bg-gray-50 rounded-t-lg flex justify-between items-center shrink-0">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="post-master-checkbox" onchange="togglePostBranches(this)" class="w-4 h-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" checked>
+                                    <span id="post-master-label" class="text-xs font-bold text-gray-700">Označit zobrazené (10)</span>
+                                </label>
+                                <button onclick="hidePostBranchDropdown()" class="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-gray-200 transition" title="Sbalit seznam">
+                                    <i class="fa-solid fa-chevron-up text-xs"></i>
+                                </button>
+                            </div>
+                            <div id="post-branch-list" class="max-h-56 overflow-y-auto custom-scrollbar p-1">
+                                <!-- Vygenerováno JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kdy publikovat -->
+                    <h4 class="font-bold text-gray-900 text-sm border-b border-gray-200 pb-2 mb-4">Kdy publikovat?</h4>
+                    <div>
+                        <div class="space-y-3 mb-4">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <div class="relative flex items-center justify-center mt-0.5">
+                                    <input type="radio" name="post_schedule" value="now" class="peer appearance-none w-5 h-5 border-2 border-gray-400 rounded-full checked:border-brand-500 transition-colors" checked onchange="toggleScheduleForm()">
+                                    <div class="absolute w-2.5 h-2.5 bg-brand-500 rounded-full scale-0 peer-checked:scale-100 transition-transform"></div>
+                                </div>
+                                <p class="text-sm font-medium text-gray-900">Publikovat ihned</p>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <div class="relative flex items-center justify-center mt-0.5">
+                                    <input type="radio" name="post_schedule" value="later" class="peer appearance-none w-5 h-5 border-2 border-gray-400 rounded-full checked:border-blue-500 transition-colors" onchange="toggleScheduleForm()">
+                                    <div class="absolute w-2.5 h-2.5 bg-blue-500 rounded-full scale-0 peer-checked:scale-100 transition-transform"></div>
+                                </div>
+                                <p class="text-sm font-medium text-gray-900">Naplánovat na později</p>
+                            </label>
+                        </div>
+
+                        <!-- Formulář plánování -->
+                        <div id="schedule-form" class="hidden bg-white p-4 rounded-xl border border-blue-200 shadow-sm space-y-3 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                            <div>
+                                <label class="label-minimal">Datum</label>
+                                <input type="date" class="input-minimal py-1.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="label-minimal">Čas</label>
+                                <input type="time" class="input-minimal py-1.5 text-sm" value="09:00">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 shrink-0">
+                <button onclick="closePostModal()" class="px-5 py-2 rounded-lg text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition shadow-sm">Zrušit</button>
+                <button id="post-submit-btn" onclick="submitPost()" class="px-6 py-2 rounded-lg text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 transition shadow-sm flex items-center gap-2">
+                    Publikovat ihned <i class="fa-regular fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFIKACE -->
+    <div id="toast" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-5 py-3 rounded-lg shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-3">
+        <i class="fa-solid fa-circle-check text-brand-500"></i>
+        <span id="toast-message" class="text-sm font-medium">Akce byla úspěšná</span>
+    </div>
+
+    <!-- PLOVOUCÍ TLAČÍTKO CHATU -->
+    <button onclick="toggleChat()" class="fixed bottom-6 right-6 w-14 h-14 bg-brand-500 text-white rounded-full shadow-lg flex items-center justify-center text-2xl hover:bg-brand-600 transition transform hover:scale-105 z-40">
+        <i class="fa-regular fa-comment-dots"></i>
+    </button>
+
+    <!-- CHAT OKNO -->
+    <div id="chat-window" class="fixed bottom-24 right-6 w-80 bg-white border border-border rounded-xl shadow-2xl flex flex-col overflow-hidden z-50 opacity-0 pointer-events-none transform translate-y-4 transition-all duration-300">
+        <div class="bg-brand-500 p-4 text-white flex justify-between items-start">
+            <div class="flex gap-3 items-center">
+                <img src="https://iili.io/BgTGFs4.png" alt="Michaela Dlouhá" class="w-12 h-12 rounded-full border-2 border-white/30 object-cover shrink-0 bg-white">
+                <div>
+                    <h4 class="font-bold text-sm">Michaela Dlouhá</h4>
+                    <p class="text-xs text-white/80">Váš osobní správce</p>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="text-white/80 hover:text-white transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div class="bg-gray-50 border-b border-border p-3 flex justify-center gap-6">
+            <a href="tel:+420777666555" class="flex flex-col items-center gap-1 text-gray-500 hover:text-brand-600 transition group">
+                <div class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center group-hover:border-brand-500"><i class="fa-solid fa-phone text-xs"></i></div>
+                <span class="text-[10px] font-medium">+420 777 666 555</span>
+            </a>
+            <a href="mailto:dlouha@viewcz.com" class="flex flex-col items-center gap-1 text-gray-500 hover:text-brand-600 transition group">
+                <div class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center group-hover:border-brand-500"><i class="fa-solid fa-envelope text-xs"></i></div>
+                <span class="text-[10px] font-medium">dlouha@viewcz.com</span>
+            </a>
+        </div>
+        <div class="flex-1 p-4 overflow-y-auto h-64 bg-white flex flex-col gap-3">
+            <div class="self-start max-w-[85%] bg-gray-100 rounded-2xl rounded-tl-sm px-4 py-2 text-sm text-gray-800">
+                Dobrý den, potřebujete poradit s tvorbou novinek?
+            </div>
+        </div>
+        <div class="p-3 border-t border-border bg-gray-50 flex items-center gap-2">
+            <input type="text" placeholder="Napište zprávu..." class="flex-1 bg-white border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition">
+            <button onclick="showToast('Odesílám zprávu...')" class="w-9 h-9 bg-brand-500 text-white rounded-full flex items-center justify-center hover:bg-brand-600 transition shrink-0"><i class="fa-solid fa-paper-plane text-xs -ml-0.5"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // Menu Toggle
+        function toggleMenu(menuId) {
+            const submenu = document.getElementById(menuId);
+            if(submenu) {
+                submenu.classList.toggle('max-h-0'); submenu.classList.toggle('opacity-0');
+                submenu.classList.toggle('max-h-40'); submenu.classList.toggle('opacity-100'); submenu.classList.toggle('py-1');
+            }
+        }
+
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            if (overlay.classList.contains('hidden')) {
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            } else {
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        // Toasts
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        // Chat
+        let isChatOpen = false;
+        function toggleChat() {
+            const chatWindow = document.getElementById('chat-window');
+            if (isChatOpen) {
+                chatWindow.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                chatWindow.classList.remove('opacity-100', 'translate-y-0');
+            } else {
+                chatWindow.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+                chatWindow.classList.add('opacity-100', 'translate-y-0');
+            }
+            isChatOpen = !isChatOpen;
+        }
+
+        // TABS přepínání (Plán vs Kalendář vs Historie)
+        function switchTab(tabId) {
+            const tabs = ['tab-plan', 'tab-kalendar', 'tab-historie'];
+            
+            tabs.forEach(t => {
+                document.getElementById(t).classList.add('hidden');
+                document.getElementById(t).classList.remove('block');
+                
+                const btn = document.getElementById('btn-' + t);
+                btn.className = 'whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300';
+                
+                if (t === 'tab-plan') {
+                    btn.innerHTML = '<i class="fa-solid fa-list-ul mr-2"></i> Plán a koncepty <span class="ml-1 px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded text-[10px] font-bold">5</span>';
+                }
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+            
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.className = 'whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm transition-colors border-brand-500 text-brand-600 bg-white';
+            
+            if (tabId === 'tab-plan') {
+                activeBtn.innerHTML = '<i class="fa-solid fa-list-ul mr-2"></i> Plán a koncepty <span class="ml-1 px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-[10px] font-bold">5</span>';
+            }
+        }
+
+        // Generování kalendáře
+        function generateCalendar(branchId = 'all') {
+            const daysContainer = document.getElementById('calendar-days');
+            if(!daysContainer) return;
+            
+            let html = '';
+            
+            for(let i = 1; i <= 30; i++) {
+                let isEvent = false;
+                let eventType = '';
+                
+                // Určení událostí na základě mock dat v Timeline a filtru pobočky
+                if (i === 8 && (branchId === 'all')) { isEvent = true; eventType = 'all'; }
+                else if (i === 12 && (branchId === 'all' || branchId === 'b1')) { isEvent = true; eventType = 'b1'; }
+                else if (i === 13 && (branchId === 'all' || branchId === 'b2')) { isEvent = true; eventType = 'b2'; }
+                else if (i === 15 && (branchId === 'all' || branchId === 'b3')) { isEvent = true; eventType = 'b3'; }
+                else if (i === 18 && (branchId === 'all' || branchId === 'b4')) { isEvent = true; eventType = 'b4'; }
+                
+                if (isEvent) {
+                    html += `
+                    <button onclick="selectCalendarDay('${i}. června', true, '${eventType}')" class="aspect-square flex flex-col items-center justify-center rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 transition relative">
+                        <span class="text-sm font-bold text-blue-700">${i}</span>
+                        <div class="absolute bottom-1.5 flex gap-0.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                        </div>
+                    </button>`;
+                } else {
+                    html += `
+                    <button onclick="selectCalendarDay('${i}. června', false)" class="aspect-square flex flex-col items-center justify-center rounded-lg hover:bg-gray-50 border border-transparent transition relative group">
+                        <span class="text-sm font-medium text-gray-700">${i}</span>
+                    </button>`;
+                }
+            }
+            daysContainer.innerHTML = html;
+        }
+
+        function selectCalendarDay(dateStr, hasEvent, eventType = '') {
+            const panel = document.getElementById('calendar-detail-panel');
+            
+            if (!hasEvent) {
+                panel.innerHTML = `
+                    <h4 class="font-bold text-gray-900 mb-4 border-b border-gray-200 pb-2">Přehled pro: ${dateStr}</h4>
+                    <div class="flex-1 flex flex-col items-center justify-center text-center">
+                        <i class="fa-regular fa-calendar-xmark text-3xl text-gray-300 mb-3"></i>
+                        <p class="text-sm text-gray-500">Žádné novinky pro tento den.</p>
+                        <button onclick="openPostModal()" class="mt-4 text-xs font-bold text-brand-600 hover:underline">Naplánovat novinku</button>
+                    </div>
+                `;
+            } else {
+                let title = '';
+                let desc = '';
+                
+                switch(eventType) {
+                    case 'all': title = 'Hromadná novinka (Všechny profily)'; desc = 'Připravili jsme pro vás letní novinky! Navštivte naše pobočky a získejte slevu 20%...'; break;
+                    case 'b1': title = 'Business Power s.r.o. - Praha 13'; desc = 'Nová otevírací doba v Praze! Tento pátek máme otevřeno výjimečně až do 19:00.'; break;
+                    case 'b2': title = 'Business Power s.r.o. - Liberec'; desc = 'Víkendová akce naší pobočky! Přijďte se podívat na prezentaci nových NFC technologií.'; break;
+                    case 'b3': title = 'Business Power s.r.o. - Brno'; desc = 'Slavnostní otevření nové brněnské pobočky. Stavte se u nás na kávu a zákusek zdarma!'; break;
+                    case 'b4': title = 'Business Power s.r.o. - Ostrava'; desc = 'Ranní káva s marketingem. Pořádáme rychlé ranní školení digitálního marketingu přímo u nás.'; break;
+                }
+
+                panel.innerHTML = `
+                    <h4 class="font-bold text-gray-900 mb-4 border-b border-gray-200 pb-2">Přehled pro: ${dateStr}</h4>
+                    <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-3">
+                        <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm relative group hover:border-brand-300 transition">
+                            <span class="absolute top-3 right-3 px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[10px] font-bold uppercase tracking-wider border border-blue-100">Naplánováno</span>
+                            <div class="flex items-center gap-2 mb-2 pr-20">
+                                ${eventType === 'all' ? '<i class="fa-solid fa-users text-gray-400 text-xs"></i>' : '<i class="fa-solid fa-location-dot text-gray-400 text-xs"></i>'}
+                                <p class="text-xs font-semibold text-gray-600 truncate">${title}</p>
+                            </div>
+                            <p class="text-sm text-gray-800 line-clamp-3 mb-3">${desc}</p>
+                            <button class="text-xs font-bold text-brand-600 hover:underline">Zobrazit detail</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Filtrování dashboardu podle vybrané pobočky
+        function filterDashboard(branchId) {
+            // Filtrování Timeline (Plán a koncepty)
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                const itemBranch = item.getAttribute('data-branch');
+                if (branchId === 'all' || itemBranch === 'all' || itemBranch === branchId) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Filtrování Historie
+            document.querySelectorAll('.history-item').forEach(item => {
+                const itemBranch = item.getAttribute('data-branch');
+                if (branchId === 'all' || itemBranch === 'all' || itemBranch === branchId) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Překreslení kalendáře pro danou pobočku
+            generateCalendar(branchId);
+            
+            // Vymazat panel s detailem dne
+            const panel = document.getElementById('calendar-detail-panel');
+            if (panel) {
+                panel.innerHTML = `
+                    <h4 class="font-bold text-gray-900 mb-4 border-b border-gray-200 pb-2">Vyberte den</h4>
+                    <div class="flex-1 flex flex-col items-center justify-center text-center opacity-70">
+                        <i class="fa-regular fa-hand-pointer text-3xl text-gray-400 mb-3"></i>
+                        <p class="text-sm text-gray-500">Kliknutím na den v kalendáři zobrazíte naplánované nebo publikované novinky.</p>
+                    </div>
+                `;
+            }
+
+            const inputField = document.getElementById('dashboard-branch-search');
+            let selectText = inputField && inputField.value ? inputField.value : 'Všechny profily (10)';
+            showToast('Filtruji data pro: ' + selectText);
+        }
+
+        // Logika pro našeptávač filtru poboček na dashboardu
+        function showFilterDropdown() {
+            document.getElementById('filter-dropdown-list').classList.remove('hidden');
+        }
+
+        document.addEventListener('click', function(event) {
+            const wrapper = document.getElementById('branch-search-wrapper');
+            const dropdown = document.getElementById('filter-dropdown-list');
+            if (wrapper && dropdown && !wrapper.contains(event.target)) {
+                dropdown.classList.add('hidden');
+            }
+
+            const postWrapper = document.getElementById('post-branch-wrapper');
+            const postDropdown = document.getElementById('post-branch-dropdown');
+            if (postWrapper && postDropdown && !postWrapper.contains(event.target)) {
+                hidePostBranchDropdown();
+            }
+        });
+
+        function filterDropdownList() {
+            const input = document.getElementById('dashboard-branch-search');
+            const filter = input.value.toLowerCase();
+            const options = document.querySelectorAll('.filter-option');
+            
+            options.forEach(opt => {
+                const text = opt.innerText.toLowerCase();
+                if (text.includes(filter)) {
+                    opt.style.display = "block";
+                } else {
+                    opt.style.display = "none";
+                }
+            });
+        }
+
+        function selectFilterBranch(value, text) {
+            const input = document.getElementById('dashboard-branch-search');
+            input.value = text;
+            document.getElementById('filter-dropdown-list').classList.add('hidden');
+            filterDashboard(value);
+            
+            // Obnovení skrytých možností po vyhledávání
+            document.querySelectorAll('.filter-option').forEach(opt => opt.style.display = 'block');
+        }
+
+        // Modál pro vytvoření novinky
+        function openPostModal() {
+            const modal = document.getElementById('post-modal');
+            const modalContent = modal.querySelector('div');
+            
+            if (modal.classList.contains('opacity-0')) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                setTimeout(() => modalContent.classList.remove('scale-95'), 10);
+            }
+            
+            generatePostBranches();
+            
+            // Vymazání vyhledávání při novém otevření modálu
+            const searchInput = document.getElementById('post-branch-search');
+            if (searchInput) {
+                searchInput.value = '';
+                filterPostBranches();
+                hidePostBranchDropdown(); // Zajistí, že při prvním otevření není rovnou rozbaleno
+            }
+        }
+
+        function closePostModal() {
+            const modal = document.getElementById('post-modal');
+            const modalContent = modal.querySelector('div');
+            
+            modalContent.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('opacity-0', 'pointer-events-none'), 300);
+        }
+
+        function submitPost() {
+            const scheduleVal = document.querySelector('input[name="post_schedule"]:checked').value;
+            if (scheduleVal === 'later') {
+                showToast('Novinka byla úspěšně naplánována');
+            } else {
+                showToast('Novinka se nyní publikuje');
+            }
+            closePostModal();
+        }
+
+        // Logika plánování v modálu (změna tlačítka a formuláře)
+        function toggleScheduleForm() {
+            const scheduleVal = document.querySelector('input[name="post_schedule"]:checked').value;
+            const form = document.getElementById('schedule-form');
+            const submitBtn = document.getElementById('post-submit-btn');
+
+            if (scheduleVal === 'later') {
+                form.classList.remove('hidden');
+                submitBtn.innerHTML = 'Naplánovat novinku <i class="fa-regular fa-calendar-check"></i>';
+                submitBtn.className = 'px-6 py-2 rounded-lg text-sm font-bold text-white bg-blue-500 hover:bg-blue-600 transition shadow-sm flex items-center gap-2';
+            } else {
+                form.classList.add('hidden');
+                submitBtn.innerHTML = 'Publikovat ihned <i class="fa-regular fa-paper-plane"></i>';
+                submitBtn.className = 'px-6 py-2 rounded-lg text-sm font-bold text-white bg-brand-500 hover:bg-brand-600 transition shadow-sm flex items-center gap-2';
+            }
+        }
+
+        // Pobočky v modálu v pravém sloupci
+        function togglePostBranchDropdown() {
+            const dropdown = document.getElementById('post-branch-dropdown');
+            if (dropdown.classList.contains('hidden')) {
+                showPostBranchDropdown();
+            } else {
+                hidePostBranchDropdown();
+            }
+        }
+
+        function showPostBranchDropdown() {
+            const dropdown = document.getElementById('post-branch-dropdown');
+            if (dropdown) dropdown.classList.remove('hidden');
+        }
+
+        function hidePostBranchDropdown() {
+            const dropdown = document.getElementById('post-branch-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        function generatePostBranches() {
+            const container = document.getElementById('post-branch-list');
+            // Oprava: Kontrolujeme přímo prvky uvnitř (children), nikoliv HTML kód (komentář blokoval načtení)
+            if (container.children.length > 0) return;
+
+            const branches = [
+                {id: 'b1', city: 'Praha 13'},
+                {id: 'b2', city: 'Liberec'},
+                {id: 'b3', city: 'Brno'},
+                {id: 'b4', city: 'Ostrava'},
+                {id: 'b5', city: 'Plzeň'},
+                {id: 'b6', city: 'Olomouc'},
+                {id: 'b7', city: 'České Budějovice'},
+                {id: 'b8', city: 'Hradec Králové'},
+                {id: 'b9', city: 'Pardubice'},
+                {id: 'b10', city: 'Zlín'}
+            ];
+
+            let html = '';
+            branches.forEach(b => {
+                html += `
+                <label class="flex items-center gap-3 px-3 py-2.5 hover:bg-green-50 rounded-md cursor-pointer transition post-branch-item">
+                    <input type="checkbox" value="${b.id}" class="w-3.5 h-3.5 rounded border-gray-300 text-brand-600 focus:ring-brand-500" checked onchange="updateMasterCheckbox()">
+                    <div>
+                        <p class="text-xs font-bold text-gray-900 leading-tight">Business Power s.r.o. - ${b.city}</p>
+                        <p class="text-[10px] text-gray-500 leading-tight mt-0.5">${b.city}</p>
+                    </div>
+                </label>`;
+            });
+            container.innerHTML = html;
+            updateMasterCheckbox();
+        }
+
+        function filterPostBranches() {
+            showPostBranchDropdown();
+            const input = document.getElementById('post-branch-search');
+            const filter = input.value.toLowerCase();
+            const nodes = document.querySelectorAll('.post-branch-item');
+            
+            let visibleCount = 0;
+            nodes.forEach(node => {
+                const text = node.innerText.toLowerCase();
+                if (text.includes(filter)) {
+                    node.style.display = "flex";
+                    visibleCount++;
+                } else {
+                    node.style.display = "none";
+                }
+            });
+            
+            const masterLabel = document.getElementById('post-master-label');
+            if (masterLabel) {
+                masterLabel.innerText = `Označit zobrazené (${visibleCount})`;
+            }
+            
+            updateMasterCheckbox();
+        }
+
+        function togglePostBranches(masterCb) {
+            const checkboxes = document.querySelectorAll('#post-branch-list input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                if (cb.closest('.post-branch-item').style.display !== 'none') {
+                    cb.checked = masterCb.checked;
+                }
+            });
+            updateMasterCheckbox();
+        }
+        
+        function updateMasterCheckbox() {
+            const allCheckboxes = Array.from(document.querySelectorAll('#post-branch-list input[type="checkbox"]'));
+            const visibleCheckboxes = allCheckboxes.filter(cb => cb.closest('.post-branch-item').style.display !== 'none');
+            
+            const allVisibleChecked = visibleCheckboxes.length > 0 && visibleCheckboxes.every(cb => cb.checked);
+            const masterCb = document.getElementById('post-master-checkbox');
+            if (masterCb) masterCb.checked = allVisibleChecked;
+
+            // Počítadlo ve vyhledávacím poli
+            const checkedCount = allCheckboxes.filter(cb => cb.checked).length;
+            const countPill = document.getElementById('selected-branches-count');
+            if (countPill) {
+                if (checkedCount === 0) {
+                    countPill.innerText = '0 vybráno';
+                    countPill.className = 'bg-gray-100 text-gray-600 py-0.5 px-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors';
+                } else {
+                    countPill.innerText = `${checkedCount} vybráno`;
+                    countPill.className = 'bg-brand-100 text-brand-700 py-0.5 px-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors';
+                }
+            }
+        }
+        
+        window.onload = function() {
+            generateCalendar();
+        };
+    </script>
+</body>
+</html>
